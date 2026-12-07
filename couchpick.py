@@ -38,6 +38,8 @@ def take_lock():
 def main():
     cfg = load_config()
     device = arg("--device")  # the joystick device that woke the udev rule
+    if device and not cfg["autostart"]:
+        return 0  # auto-launch turned off in the settings
     if device and not is_gamepad(Path("/sys/class/input") / Path(device).name, cfg["devices"]):
         return 0  # a keyboard or mouse receiver with a joystick device, or a pad not in "devices"
     if "--list" not in sys.argv and not take_lock():

@@ -84,12 +84,13 @@ DEFAULTS = {
     "short_titles": True,  # use "abbreviations" in titles (tiles without art, settings)
     "ui_size": "medium",  # small / medium / large / huge: tiles and text in the menu
     "pad_layout": "xbox",  # xbox / nintendo / playstation: the button names shown
+    "autostart": True,  # open when a pad turns on (the udev rule starts the menu, which then checks this)
 }
 
 # keys the settings screen may write
 MENU_SETTINGS = ("view", "windowed", "screen", "sound", "sound_volume", "online_art", "hidden", "art_pick",
                  "background_art", "background_blur", "short_titles", "ui_size",
-                 "sort", "order", "pad_layout")
+                 "sort", "order", "pad_layout", "autostart")
 
 
 def read_json(path):

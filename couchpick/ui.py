@@ -1035,6 +1035,7 @@ class Menu(QWidget):
                    wrap=False)
         section("Controller")
         choice("Button labels", "pad_layout", PAD_LAYOUTS, [PAD_LAYOUT_NAMES[v] for v in PAD_LAYOUTS])
+        choice("Open when a pad turns on", "autostart", [True, False], on_off)
         return items
 
     # ---- the list of values A opens ---------------------------------------------

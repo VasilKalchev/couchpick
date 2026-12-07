@@ -81,7 +81,8 @@ Settings screen, in groups:
 - Sound: click, tick, pop, blip, knock, bubble or off (each plays when chosen),
   and its volume
 - Controller: button labels (Xbox, Nintendo or PlayStation names in the footer;
-  the bottom face button always plays and the right one goes back)
+  the bottom face button always plays and the right one goes back), and whether
+  the menu opens when a pad turns on (see Auto-launch)
 
 Up/down picks a line, left/right steps its value, A opens the list of its
 values to choose from (Game and Games: A opens their page), B goes back;
@@ -183,6 +184,21 @@ nothing happens:
 
 Without `devices`, any device with gamepad buttons counts; plain HID joysticks
 that only have joystick buttons need to be listed.
+
+Customizing:
+
+- Several pads: list them all, `devices = ["2dc8:310a", "045e:0b13"]`. Whichever
+  one turns on opens the menu and drives it; a second pad turning on while the
+  menu is open does not open another one.
+- Some pads only (say, not the one used for a flight sim): list just those.
+- Off for a while: Settings, Controller, "Open when a pad turns on". The rule
+  still starts the menu, which then exits at once. `./couchpick.py` by hand
+  still works.
+- Off for good: `sudo rm /etc/udev/rules.d/70-couchpick.rules`.
+- Only some times or sessions: the rule starts `couchpick@jsN.service` in your
+  systemd user session, so a drop-in can change it, e.g.
+  `systemctl --user edit couchpick@.service` with
+  `ExecCondition=/bin/sh -c '[ "$XDG_CURRENT_DESKTOP" = KDE ]'`.
 
 ## Config
 
