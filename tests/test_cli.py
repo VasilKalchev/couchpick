@@ -19,7 +19,7 @@ class Cli(unittest.TestCase):
     def test_demo_list(self):
         out = run("--demo", "--list").stdout.splitlines()
         self.assertEqual(len(out), len(demo.GAMES))
-        self.assertIn("Lantern Hollow", out[0])
+        self.assertIn("Switchback Postal", out[0])
 
     def test_pads(self):
         self.assertEqual(run("--pads").returncode, 0)

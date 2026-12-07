@@ -21,7 +21,7 @@ class Sorting(unittest.TestCase):
     def test_recent_first_then_by_name(self):
         self.cfg["sort"] = "recent"
         sort_games(self.games, self.cfg, self.recent)
-        self.assertEqual(titles(self.games)[:3], ["Lantern Hollow", "Neon Drift Syndicate", "Saltmarsh Cartographer"])
+        self.assertEqual(titles(self.games)[:3], ["Switchback Postal", "Neon Drift Syndicate", "Saltmarsh Cartographer"])
         never = titles(self.games)[8:]  # not played: by name
         self.assertEqual(never, sorted(never, key=str.lower))
 
@@ -32,22 +32,22 @@ class Sorting(unittest.TestCase):
 
     def test_custom_keeps_listed_order_and_puts_new_games_last(self):
         self.cfg["sort"] = "custom"
-        self.cfg["order"] = [demo.key("Starboard"), demo.key("Kitefall")]
+        self.cfg["order"] = [demo.key("Quayside Signal"), demo.key("Kitefall")]
         sort_games(self.games, self.cfg, self.recent)
-        self.assertEqual(titles(self.games)[:3], ["Starboard", "Kitefall", "Lantern Hollow"])
+        self.assertEqual(titles(self.games)[:3], ["Quayside Signal", "Kitefall", "Switchback Postal"])
 
 
 class ShortTitles(unittest.TestCase):
     def test_built_in_abbreviations(self):
         abbr = DEFAULTS["abbreviations"]
-        self.assertEqual(short_title("Ember & Ash Tactics: The Definitive Edition", abbr), "Ember & Ash Tactics: DE")
+        self.assertEqual(short_title("Pocket Siege Tactics: The Definitive Edition", abbr), "Pocket Siege Tactics: DE")
         self.assertEqual(short_title("Grand Theft Auto 5", abbr), "GTA5")
         self.assertEqual(short_title("Kitefall", abbr), "Kitefall")
 
     def test_empty_switches_one_off(self):
         abbr = {**DEFAULTS["abbreviations"], "The Definitive Edition": "", "Definitive Edition": ""}
-        self.assertEqual(short_title("Ember & Ash Tactics: The Definitive Edition", abbr),
-                         "Ember & Ash Tactics: The Definitive Edition")
+        self.assertEqual(short_title("Pocket Siege Tactics: The Definitive Edition", abbr),
+                         "Pocket Siege Tactics: The Definitive Edition")
 
 
 class Gamepads(unittest.TestCase):

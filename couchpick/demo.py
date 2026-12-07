@@ -14,22 +14,22 @@ from pathlib import Path
 
 # title, source, played (days ago, None: never), art style (None: no art), two colours
 GAMES = [
-    ("Lantern Hollow", "Native", 0.1, "mountains", "#1d2b53", "#ffb35c"),
+    ("Switchback Postal", "Native", 0.1, "mountains", "#1d2b53", "#ffb35c"),
     ("Neon Drift Syndicate", "Epic", 1, "sun", "#2a0b45", "#ff4fa3"),
     ("Saltmarsh Cartographer", "Bottles", 3, "waves", "#0f3d4a", "#9fe3d0"),
-    ("Orbital Gardeners", "Native", 5, "orbs", "#0b1026", "#7cd67a"),
+    ("Marble Garden Co-op", "Native", 5, "orbs", "#0b1026", "#7cd67a"),
     ("The Last Ferry to Vesk", "Epic", 9, "moon", "#141b33", "#e8dcb5"),
-    ("Brass & Bramble", "Bottles", 14, "stripes", "#3b2314", "#e0a246"),
+    ("Tin Can Derby", "Bottles", 14, "stripes", "#3b2314", "#e0a246"),
     ("Kitefall", "Native", 20, "sun", "#0d3b66", "#f4d35e"),
-    ("Hollowpoint Choir", "Epic", 31, "city", "#120e1f", "#c86bfa"),
+    ("Night Shift Choir", "Epic", 31, "city", "#120e1f", "#c86bfa"),
     ("Tiny Tactics Tavern", "Native", None, "stripes", "#2d4a22", "#f2e8cf"),
     ("Glacier Run 2: Thaw", "Epic", None, "mountains", "#d7ecf5", "#2b6a8f"),
     ("Midnight Laundromat", "Native", None, None, "#22304a", "#6fd3ff"),
-    ("Paper Moons", "Bottles", None, None, "#3a2a4d", "#f7d9a8"),
-    ("Ember & Ash Tactics: The Definitive Edition", "Epic", None, "orbs", "#2a0d08", "#ff7a3d"),
+    ("Origami Office", "Bottles", None, None, "#3a2a4d", "#f7d9a8"),
+    ("Pocket Siege Tactics: The Definitive Edition", "Epic", None, "orbs", "#2a0d08", "#ff7a3d"),
     ("Chronicles of the Unreasonably Long Subtitle: The Complete Collector's Anniversary Edition",
      "Epic", None, None, "#402020", "#ffb86b"),
-    ("Starboard", "Native", None, "waves", "#1a1440", "#ff9e7a"),
+    ("Quayside Signal", "Native", None, "waves", "#1a1440", "#ff9e7a"),
     ("Moss Golem Simulator", "Bottles", None, "city", "#16261b", "#a8e063"),
 ]
 
