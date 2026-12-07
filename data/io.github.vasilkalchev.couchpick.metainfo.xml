@@ -21,6 +21,24 @@
       <li>Everything works with the gamepad alone; keyboard and mouse work too</li>
     </ul>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Every game as a poster</caption>
+      <image>https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/screenshots/posters.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Or as thumbnails</caption>
+      <image>https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/screenshots/thumbnails.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings, all reachable with the pad</caption>
+      <image>https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/screenshots/settings.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Show or hide each game</caption>
+      <image>https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/screenshots/games.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.vasilkalchev.couchpick.desktop</launchable>
   <url type="homepage">https://github.com/VasilKalchev/couchpick</url>
   <url type="bugtracker">https://github.com/VasilKalchev/couchpick/issues</url>

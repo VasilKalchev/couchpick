@@ -2134,7 +2134,7 @@ def quit_on_signals(app):
 
 
 def run(games, js_path, cfg, primary_name):
-    app = QApplication(sys.argv)
+    app = QApplication.instance() or QApplication(sys.argv)
     quit_on_signals(app)
     app.setApplicationName("couchpick")
     app.setApplicationVersion(__version__)

@@ -2,6 +2,8 @@
 #   sudo make install            (into /usr/local; make uninstall takes it out again)
 #   make bump VERSION=0.2.0      (sets the version everywhere, adds a release to the metainfo)
 #   make check                   (validates the data files, checks the versions agree)
+#   make test                    (unit tests, offscreen, on the made-up games of couchpick/demo.py)
+#   make screenshots             (renders data/screenshots/ from the same games)
 
 ID          = io.github.vasilkalchev.couchpick
 PREFIX     ?= /usr/local
@@ -12,7 +14,7 @@ USERUNITDIR  ?= $(PREFIX)/lib/systemd/user
 APPDIR      = $(DATADIR)/couchpick
 VERSION_NOW = $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' couchpick/__init__.py)
 
-.PHONY: install uninstall check bump
+.PHONY: install uninstall check test screenshots bump
 
 install:
 	install -Dm755 couchpick.py $(DESTDIR)$(APPDIR)/couchpick.py
@@ -38,6 +40,12 @@ check:
 	@grep -q '^Version: *$(VERSION_NOW)$$' couchpick.spec || { echo "couchpick.spec: Version is not $(VERSION_NOW)"; exit 1; }
 	@grep -q '<release version="$(VERSION_NOW)"' data/$(ID).metainfo.xml || { echo "metainfo: no release $(VERSION_NOW)"; exit 1; }
 	@echo "version $(VERSION_NOW) everywhere"
+
+test:
+	QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s tests -t .
+
+screenshots:
+	python3 tools/screenshots.py
 
 bump:
 	@test -n "$(VERSION)" || { echo "usage: make bump VERSION=x.y.z"; exit 1; }

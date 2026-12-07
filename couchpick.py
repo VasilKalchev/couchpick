@@ -14,6 +14,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+DEMO = "--demo" in sys.argv  # made-up games in a sandbox of their own: see couchpick/demo.py
+if DEMO:
+    from couchpick import demo
+    demo.sandbox()  # before couchpick.config reads the XDG folders
+
 from couchpick import APP_ID, __version__, artwork  # noqa: E402
 from couchpick.config import load_config  # noqa: E402
 from couchpick.games import (find_games, find_joystick, game_running, is_gamepad, load_recent,  # noqa: E402
@@ -43,7 +48,8 @@ def list_pads(devices):
 def take_lock():
     """True if no other menu is open (one already up gets the new pad by itself). The lock
     goes with the process."""
-    fd = os.open(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "couchpick.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    name = "couchpick-demo.lock" if DEMO else "couchpick.lock"
+    fd = os.open(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / name, os.O_RDWR | os.O_CREAT, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         return True
@@ -58,7 +64,7 @@ def main():
     cfg = load_config()
     if "--pads" in sys.argv:
         return list_pads(cfg["devices"])
-    device = arg("--device")  # the joystick device that woke the udev rule
+    device = None if DEMO else arg("--device")  # the joystick device that woke the udev rule
     if device and not cfg["autostart"]:
         return 0  # auto-launch turned off in the settings
     if device and not is_gamepad(Path("/sys/class/input") / Path(device).name, cfg["devices"]):
@@ -66,13 +72,14 @@ def main():
     if "--list" not in sys.argv and not take_lock():
         print("couchpick: already open")
         return 0
-    games = find_games(cfg)
-    if "--force" not in sys.argv:
+    games = demo.games() if DEMO else find_games(cfg)
+    if "--force" not in sys.argv and not DEMO:
         busy = game_running(games)
         if busy:
             print(f"couchpick: a game is running ({busy}), not showing the menu")
             return 0
-    artwork.apply_cached(games, cfg)
+    if not DEMO:
+        artwork.apply_cached(games, cfg)
     if "--list" in sys.argv:
         for g in games:
             print(f"{g.source:8} {g.title}  ->  {shlex.join(g.argv)}")

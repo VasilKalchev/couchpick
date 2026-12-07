@@ -12,6 +12,9 @@ BuildRequires:  make
 BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
 BuildRequires:  systemd-rpm-macros
+# the tests
+BuildRequires:  python3-pyside6
+BuildRequires:  python3-pyyaml
 
 Requires:       python3 >= 3.11
 Requires:       python3-pyside6
@@ -36,7 +39,7 @@ the background while the pad is off.
 %make_install PREFIX=%{_prefix} UDEVRULESDIR=%{_udevrulesdir} USERUNITDIR=%{_userunitdir}
 
 %check
-make check
+make check test
 
 %files
 %license LICENSE

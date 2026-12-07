@@ -215,6 +215,13 @@ extra_exclude_titles = ["KMahjongg"]
 The settings screen writes `~/.config/couchpick/settings.json`, which wins
 over `config.toml` for the keys it holds.
 
+## Demo, tests, screenshots
+
+`couchpick --demo` shows made-up games with generated art (`couchpick/demo.py`)
+instead of yours, with its own settings and play history, so nothing real is
+touched. `make test` runs the tests on the same games, and `make screenshots`
+renders `data/screenshots/` from them.
+
 ## Debug
 
 ```sh
