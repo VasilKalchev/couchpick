@@ -24,11 +24,11 @@ GAMES = [
     ("Hollowpoint Choir", "Epic", 31, "city", "#120e1f", "#c86bfa"),
     ("Tiny Tactics Tavern", "Native", None, "stripes", "#2d4a22", "#f2e8cf"),
     ("Glacier Run 2: Thaw", "Epic", None, "mountains", "#d7ecf5", "#2b6a8f"),
-    ("Midnight Laundromat", "Native", None, None, "", ""),
-    ("Paper Moons", "Bottles", None, None, "", ""),
+    ("Midnight Laundromat", "Native", None, None, "#22304a", "#6fd3ff"),
+    ("Paper Moons", "Bottles", None, None, "#3a2a4d", "#f7d9a8"),
     ("Ember & Ash Tactics: The Definitive Edition", "Epic", None, "orbs", "#2a0d08", "#ff7a3d"),
     ("Chronicles of the Unreasonably Long Subtitle: The Complete Collector's Anniversary Edition",
-     "Epic", None, None, "", ""),
+     "Epic", None, None, "#402020", "#ffb86b"),
     ("Starboard", "Native", None, "waves", "#1a1440", "#ff9e7a"),
     ("Moss Golem Simulator", "Bottles", None, "city", "#16261b", "#a8e063"),
 ]
@@ -64,6 +64,9 @@ def games(art_dir=None):
     now, recent, out = time.time(), {}, []
     for title, source, played, style, c1, c2 in GAMES:
         g = Game(key=key(title), title=title, source=source, argv=["true"])
+        icon = art_dir / f"{g.key[5:]}-icon.svg"  # what a tile without art shows, as for real games
+        icon.write_text(icon_svg(title, c1, c2))
+        g.icon = str(icon)
         if style:
             for kind, (w, h) in SIZES.items():
                 path = art_dir / f"{g.key[5:]}-{kind}.svg"
@@ -160,6 +163,23 @@ def _motif(style, c1, c2, w, h):
             x += bw
             k += 1
     return "\n  ".join(s)
+
+
+def icon_svg(title, c1, c2):
+    """A game's own icon: its initial on a rounded square."""
+    letter = next((c for c in title if c.isalnum()), "?").upper()
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{_mix(c2, "#ffffff", 0.15)}"/>
+      <stop offset="1" stop-color="{_mix(c2, c1, 0.55)}"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#g)"/>
+  <text x="64" y="88" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="68"
+        fill="{_mix(c1, "#000000", 0.3)}">{letter}</text>
+</svg>
+'''
 
 
 def svg(title, style, c1, c2, w, h):
