@@ -18,7 +18,7 @@ jobs:
       - name: Build tools
         run: dnf -y install git rpm-build make desktop-file-utils appstream systemd-rpm-macros python3-pyside6 python3-pyyaml
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build
         run: |
@@ -33,7 +33,7 @@ jobs:
           rpmbuild -bb --define "_sourcedir $PWD/out" --define "_rpmdir $PWD/out" --define "dist %{nil}" couchpick.spec
           mv out/noarch/*.rpm out/
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: rpm
           path: out/*.rpm
