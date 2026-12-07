@@ -6,16 +6,19 @@ the one you pick and exits.
 
 ## Install
 
-### Fedora (Discover)
+### Fedora
 
-Enable the repository once:
+Download the `.rpm` from the
+[latest release](https://github.com/VasilKalchev/couchpick/releases/latest) and
+open it: Discover installs it. Updates then come through Discover like any other
+app (the package adds its repository).
+
+Or from a terminal:
 
 ```sh
-sudo dnf copr enable vasilkalchev/couchpick
+sudo dnf copr enable va5yx/couchpick
+sudo dnf install couchpick
 ```
-
-Then find Couchpick in Discover and install it, or `sudo dnf install couchpick`.
-Updates come through Discover like any other app.
 
 ### Other distributions
 

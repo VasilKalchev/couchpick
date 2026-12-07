@@ -1,5 +1,5 @@
 Name:           couchpick
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Game picker that opens when you turn your gamepad on
 
@@ -37,6 +37,8 @@ the background while the pad is off.
 
 %install
 %make_install PREFIX=%{_prefix} UDEVRULESDIR=%{_udevrulesdir} USERUNITDIR=%{_userunitdir}
+# the COPR repository: installed from a downloaded .rpm, updates still come through Discover
+install -Dm644 data/couchpick-copr.repo %{buildroot}%{_sysconfdir}/yum.repos.d/_copr:copr.fedorainfracloud.org:va5yx:couchpick.repo
 
 %check
 make check test
@@ -51,7 +53,12 @@ make check test
 %{_datadir}/icons/hicolor/scalable/apps/io.github.vasilkalchev.couchpick.svg
 %{_udevrulesdir}/70-couchpick.rules
 %{_userunitdir}/couchpick@.service
+%config(noreplace) %{_sysconfdir}/yum.repos.d/_copr:copr.fedorainfracloud.org:va5yx:couchpick.repo
 
 %changelog
+* Mon Dec 07 2026 Vasil Kalchev <VasilKalchev@users.noreply.github.com> - 0.1.1-1
+- Demo mode, tests, screenshots, new icon
+- Adds the COPR repository, for updates
+
 * Mon Dec 07 2026 Vasil Kalchev <VasilKalchev@users.noreply.github.com> - 0.1.0-1
 - First release

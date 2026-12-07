@@ -1,0 +1,12 @@
+# Added by the couchpick package, so that updates come with system updates. Same id and
+# file name as "dnf copr enable va5yx/couchpick" uses, so the two do not clash.
+[copr:copr.fedorainfracloud.org:va5yx:couchpick]
+name=Copr repo for couchpick owned by va5yx
+baseurl=https://download.copr.fedorainfracloud.org/results/va5yx/couchpick/fedora-$releasever-$basearch/
+type=rpm-md
+skip_if_unavailable=True
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/va5yx/couchpick/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1

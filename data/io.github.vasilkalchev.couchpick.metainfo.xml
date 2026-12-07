@@ -62,6 +62,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-07">
+      <description>
+        <p>A new icon, and updates through the COPR repository when installed from a downloaded package.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-07">
       <description>
         <p>First release.</p>
