@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vasilkalchev.couchpick</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Couchpick</name>
+  <summary>Game picker that opens when you turn your gamepad on</summary>
+  <developer id="io.github.vasilkalchev">
+    <name>Vasil Kalchev</name>
+  </developer>
+  <description>
+    <p>
+      Turn the gamepad on and a fullscreen menu of every installed game appears.
+      Pick one with the pad, it launches, and the menu gets out of the way.
+    </p>
+    <ul>
+      <li>One list for native games, Bottles programs and Heroic (Epic) games</li>
+      <li>Opens by itself when a gamepad turns on, and does nothing if a game is already running</li>
+      <li>Nothing runs in the background while the pad is off</li>
+      <li>Posters or thumbnails, with art from the launchers or, optionally, online</li>
+      <li>Everything works with the gamepad alone; keyboard and mouse work too</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.vasilkalchev.couchpick.desktop</launchable>
+  <url type="homepage">https://github.com/VasilKalchev/couchpick</url>
+  <url type="bugtracker">https://github.com/VasilKalchev/couchpick/issues</url>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <keywords>
+    <keyword>gamepad</keyword>
+    <keyword>controller</keyword>
+    <keyword>launcher</keyword>
+  </keywords>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <control>gamepad</control>
+  </recommends>
+  <provides>
+    <binary>couchpick</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-07">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Couchpick
-Comment=Pick and launch a game with the gamepad
-Exec=/usr/bin/python3 @DIR@/couchpick.py --force
-Icon=input-gaming
-Terminal=false
-NoDisplay=true

@@ -4,12 +4,66 @@ Fullscreen game picker that pops up when you turn your gamepad on.
 Lists native `.desktop` games, Bottles programs and Heroic (Epic) games, launches
 the one you pick and exits.
 
+## Install
+
+### Fedora (Discover)
+
+Enable the repository once:
+
+```sh
+sudo dnf copr enable vasilkalchev/couchpick
+```
+
+Then find Couchpick in Discover and install it, or `sudo dnf install couchpick`.
+Updates come through Discover like any other app.
+
+### Other distributions
+
+Install Python 3.11+, PySide6 and PyYAML (`pyside6 python-yaml` on Arch;
+`python3-pyside6.qtwidgets python3-pyside6.qtmultimedia python3-yaml` on
+Debian/Ubuntu), then:
+
+```sh
+git clone https://github.com/VasilKalchev/couchpick.git
+cd couchpick
+sudo make install      # into /usr/local; sudo make uninstall takes it out
+sudo udevadm control --reload
+```
+
+Made for KDE Plasma on Wayland. Other desktops should work, except moving the
+window between screens.
+
+### Auto-launch
+
+Nothing to set up: once installed, turning on (or plugging in) a gamepad opens
+the menu, as long as you are logged in to a desktop. Couchpick is also in the
+app menu, to open by hand.
+
+Turn it off in Settings, Controller, "Open when a pad turns on".
+
+Only if the wrong device opens the menu (or the right one does not), tell it
+which pads to use, at the top of `~/.config/couchpick/config.toml`:
+
+```toml
+devices = ["2dc8:310a", "045e:0b13"]   # vendor:product, as many as you like
+```
+
+`couchpick --pads` lists what is connected. Without `devices` any gamepad
+counts. Lists help with:
+
+- a pad that is not taken for a gamepad (some generic ones only have joystick
+  buttons)
+- receivers that look like a gamepad even with the pad off (the 8BitDo Ultimate
+  2C dongle is `2dc8:301c` with the pad off and `2dc8:310a` with it on: list
+  only the second)
+- pads that should not open the menu: list only the others
+
 ## How it works
 
-- `70-couchpick.rules`: udev rule. When a joystick device (`/dev/input/jsN`)
+- `data/70-couchpick.rules`: udev rule, installed by the package. When a joystick device (`/dev/input/jsN`)
   appears, it asks the systemd user manager to start `couchpick@jsN.service`.
   Nothing runs while you are not using the gamepad.
-- `couchpick.py`:
+- `couchpick` (`couchpick.py`):
   1. exits unless that device is a gamepad (keyboard and mouse receivers often
      add a joystick device too), or another menu is already open
   2. scans for games (about 0.3 s, no Qt loaded yet)
@@ -19,7 +73,7 @@ the one you pick and exits.
      no polling)
   5. launches the game in its own transient systemd unit and exits
 - Started by udev, the menu closes when the gamepad goes to sleep. Started by
-  hand (`./couchpick.py`), it keeps running and picks the gamepad up whenever
+  hand (from the app menu, or `couchpick`), it keeps running and picks the gamepad up whenever
   it turns on (inotify on `/dev/input`, no polling).
 
 Code: `couchpick/config.py` (settings), `couchpick/games.py` (finding, launching,
@@ -129,77 +183,6 @@ misses are cached in `~/.cache/couchpick/art/online.json`; misses are
 retried after a week. Delete an entry there to look a game up again. Wrong
 match? Give the lookup a better name with `art_names` (below).
 
-## Install
-
-Needs Python 3.11+, PySide6 (`python3-pyside6` on Fedora, `pyside6` on Arch,
-`python3-pyside6.qtwidgets python3-pyside6.qtmultimedia` on Debian/Ubuntu) and
-systemd. Made for KDE Plasma on Wayland; other desktops should work, minus
-moving the window between screens.
-
-```sh
-git clone https://github.com/VasilKalchev/couchpick.git ~/.local/share/couchpick-src
-cd ~/.local/share/couchpick-src
-./install.sh     # user unit, .desktop file (window icon), udev rule (asks for sudo)
-./uninstall.sh
-```
-
-The installed files point at this folder, so keep it where it is (run
-`./install.sh` again after moving it).
-
-### Auto-launch
-
-After `./install.sh`, turning on (or plugging in) any gamepad opens the menu,
-as long as you are logged in to a graphical session. To check it, or if
-nothing happens:
-
-1. `./couchpick.py --force` opens the menu by hand. If the pad does not move
-   the cursor, the menu does not see it as a gamepad: go to step 3.
-2. Turn the pad off and on, then look at the log:
-
-   ```sh
-   journalctl --user -u 'couchpick@*' -b
-   ```
-
-   Nothing there means the udev rule did not fire: check that
-   `/etc/udev/rules.d/70-couchpick.rules` exists and that the pad creates a
-   `/dev/input/js*` device (`ls /dev/input/js*` with the pad on and off).
-3. Tell the menu which pad to use. Find its `vendor:product`:
-
-   ```sh
-   for j in /sys/class/input/js*; do
-     echo "$j: $(cat $j/device/id/vendor):$(cat $j/device/id/product) $(cat $j/device/name)"
-   done
-   ```
-
-   and put it at the top of `~/.config/couchpick/config.toml`:
-
-   ```toml
-   devices = ["2dc8:310a"]
-   ```
-
-   Only the pads listed then open the menu. This also helps with receivers that
-   stay plugged in while the pad is off and show up as a gamepad then too (the
-   8BitDo Ultimate 2C dongle is `2dc8:301c` with the pad off and `2dc8:310a`
-   with it on: list only the second).
-
-Without `devices`, any device with gamepad buttons counts; plain HID joysticks
-that only have joystick buttons need to be listed.
-
-Customizing:
-
-- Several pads: list them all, `devices = ["2dc8:310a", "045e:0b13"]`. Whichever
-  one turns on opens the menu and drives it; a second pad turning on while the
-  menu is open does not open another one.
-- Some pads only (say, not the one used for a flight sim): list just those.
-- Off for a while: Settings, Controller, "Open when a pad turns on". The rule
-  still starts the menu, which then exits at once. `./couchpick.py` by hand
-  still works.
-- Off for good: `sudo rm /etc/udev/rules.d/70-couchpick.rules`.
-- Only some times or sessions: the rule starts `couchpick@jsN.service` in your
-  systemd user session, so a drop-in can change it, e.g.
-  `systemctl --user edit couchpick@.service` with
-  `ExecCondition=/bin/sh -c '[ "$XDG_CURRENT_DESKTOP" = KDE ]'`.
-
 ## Config
 
 Optional `~/.config/couchpick/config.toml`, for what the settings screen
@@ -226,7 +209,7 @@ extra_exclude_titles = ["KMahjongg"]
 
 ```
 
-`devices` (gamepads to use, as `"vendor:product"`, see Auto-launch) must come before any
+`devices` (see Auto-launch) must come before any
 `[table]` such as `[art_names]` in the file, like every other plain key.
 
 The settings screen writes `~/.config/couchpick/settings.json`, which wins
@@ -235,10 +218,26 @@ over `config.toml` for the keys it holds.
 ## Debug
 
 ```sh
-./couchpick.py --list          # what it found, and the launch commands
-./couchpick.py --force         # show even if a game seems to be running
-journalctl --user -u 'couchpick@*'
+couchpick --version
+couchpick --pads                 # joystick devices, and which count as gamepads
+couchpick --list                 # what it found, and the launch commands
+couchpick --force                # show even if a game seems to be running
+journalctl --user -u 'couchpick@*' -b
 ```
+
+From a checkout, `./couchpick.py` runs the code in place (with `--force`
+while an installed copy is not around to auto-launch).
+
+## Releasing
+
+```sh
+make bump VERSION=0.2.0   # __init__.py, couchpick.spec, a new release in the metainfo
+# describe the release in data/io.github.vasilkalchev.couchpick.metainfo.xml
+make check
+git commit -am "Release 0.2.0" && git tag v0.2.0 && git push --follow-tags
+```
+
+COPR builds the package from the pushed commit (`.copr/Makefile`).
 
 ## License
 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Couchpick
+GenericName=Game Launcher
+Comment=Pick and launch a game with the gamepad
+Exec=couchpick --force
+Icon=io.github.vasilkalchev.couchpick
+Terminal=false
+Categories=Game;
+Keywords=gamepad;controller;launcher;games;couch;Heroic;Bottles;

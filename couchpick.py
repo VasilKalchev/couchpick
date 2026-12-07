@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from couchpick import artwork  # noqa: E402
+from couchpick import APP_ID, __version__, artwork  # noqa: E402
 from couchpick.config import load_config  # noqa: E402
 from couchpick.games import (find_games, find_joystick, game_running, is_gamepad, load_recent,  # noqa: E402
                              primary_output, sort_games)
@@ -22,6 +22,22 @@ from couchpick.games import (find_games, find_joystick, game_running, is_gamepad
 
 def arg(name):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[:-1] else None
+
+
+def list_pads(devices):
+    """Every joystick device, and whether it opens the menu."""
+    found = False
+    for js in sorted(Path("/sys/class/input").glob("js*")):
+        found = True
+        d = js / "device"
+        ids = ":".join((d / "id" / k).read_text().strip() for k in ("vendor", "product"))
+        name = (d / "name").read_text().strip()
+        verdict = "opens the menu" if is_gamepad(js, devices) else \
+            "not in devices" if devices else "not a gamepad"
+        print(f"{js.name:5} {ids}  {name}  ({verdict})")
+    if not found:
+        print("no joystick devices: turn the pad on")
+    return 0
 
 
 def take_lock():
@@ -36,7 +52,12 @@ def take_lock():
 
 
 def main():
+    if "--version" in sys.argv:
+        print(f"couchpick {__version__}")
+        return 0
     cfg = load_config()
+    if "--pads" in sys.argv:
+        return list_pads(cfg["devices"])
     device = arg("--device")  # the joystick device that woke the udev rule
     if device and not cfg["autostart"]:
         return 0  # auto-launch turned off in the settings

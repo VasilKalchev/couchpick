@@ -7,7 +7,7 @@ Requisite=graphical-session.target
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/python3 @DIR@/couchpick.py --device %i
+ExecStart=/usr/bin/couchpick --device %i
 # Games are launched as their own transient units, so they survive this one exiting
 Restart=no
 Nice=-1

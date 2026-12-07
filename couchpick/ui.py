@@ -14,7 +14,7 @@ from PySide6.QtCore import QEvent, QFileSystemWatcher, QObject, QPointF, QRectF,
 from PySide6.QtGui import QColor, QIcon, QImage, QImageReader, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
-from . import artwork
+from . import APP_ID, __version__, artwork
 from .config import PAD_LAYOUT_NAMES, PAD_LAYOUTS, SORT_NAMES, SORTS, UI_SIZES, VIEWS, save_settings
 from .games import (AXIS_HATX, AXIS_HATY, AXIS_LT, AXIS_LX, AXIS_LY, AXIS_RT, BTN_A, BTN_B, BTN_BACK, BTN_LB, BTN_RB,
                     BTN_START, BTN_X, BTN_Y, STICK_THRESHOLD, find_joystick, kwin_move_window, launch, load_recent,
@@ -1730,7 +1730,7 @@ class Menu(QWidget):
         }.get(code, (f"{name} quit right away",
                      "It closed as soon as it started. Try again, or open it in its own launcher to see why."))
         self.draw_message(p, head, body, ERROR, top,
-                          note=f"Exit status {code}. On the desktop, couchpick.py --list shows its command.")
+                          note=f"Exit status {code}. On the desktop, couchpick --list shows its command.")
         fh = self.lay.footer
         p.setFont(font(self.hint_font()))
         grey = QColor("#6b7080")
@@ -1751,7 +1751,8 @@ class Menu(QWidget):
         else:
             items = self.settings_items()
             self.set_sel = min(self.set_sel, len(items) - 1)
-            self.draw_list_panel(p, "Settings", items, self.set_sel, self.settings_row, self.sections)
+            self.draw_list_panel(p, "Settings", items, self.set_sel, self.settings_row, self.sections,
+                                 note=f"Couchpick {__version__}")
             if self.choice:
                 self.draw_choice(p, self.selected_row)
 
@@ -1769,10 +1770,11 @@ class Menu(QWidget):
             self.game_change(0)
         self.update()
 
-    def draw_list_panel(self, p, title, items, sel, on_row, sections=None):
+    def draw_list_panel(self, p, title, items, sel, on_row, sections=None, note=""):
         """A panel with a title and label / value rows, grouped under headings
         (sections: row index -> heading); it scrolls when the rows do not all fit.
-        on_row(i, step): the mouse on a row (step None: hover; 0: click; -1/+1: the arrows)."""
+        on_row(i, step): the mouse on a row (step None: hover; 0: click; -1/+1: the arrows).
+        note: small print at the right of the title."""
         sections = sections or {}
         px = self.font_px(self.height() * 0.024, 15, 26)
         row_h = px * 2.1
@@ -1801,6 +1803,11 @@ class Menu(QWidget):
         p.setFont(font(px * 1.15, bold=True))
         p.setPen(FG)
         p.drawText(QRectF(panel.left() + pad, panel.top(), w - 2 * pad, head_h), Qt.AlignVCenter, title)
+        if note:
+            p.setFont(font(px * 0.8))
+            p.setPen(DIM)
+            p.drawText(QRectF(panel.left() + pad, panel.top(), w - 2 * pad, head_h), Qt.AlignRight | Qt.AlignVCenter,
+                       note)
         area = QRectF(panel.left(), panel.top() + head_h, w, view_h)
         hf = font(px * 0.8, bold=True)
         f = font(px, bold=True)
@@ -2130,8 +2137,9 @@ def run(games, js_path, cfg, primary_name):
     app = QApplication(sys.argv)
     quit_on_signals(app)
     app.setApplicationName("couchpick")
-    app.setDesktopFileName("couchpick")
-    app.setWindowIcon(QIcon.fromTheme("input-gaming"))
+    app.setApplicationVersion(__version__)
+    app.setDesktopFileName(APP_ID)
+    app.setWindowIcon(QIcon.fromTheme(APP_ID, QIcon.fromTheme("input-gaming")))
     menu = Menu(app, games, js_path, cfg)
     name = cfg["screen"] or primary_name
     screen = next((s for s in app.screens() if s.name() == name), app.primaryScreen())

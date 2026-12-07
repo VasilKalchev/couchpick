@@ -44,6 +44,7 @@ DEFAULTS = {
         "io.github.benjamimgois.goverlay.desktop",
         "kcm_gamecontroller.desktop",
         "net.lutris.Lutris.desktop",
+        "io.github.vasilkalchev.couchpick.desktop",  # itself
     ],
     # Bottles program names to hide (case-insensitive)
     "exclude_bottles": ["pwsh", "DigitalArtwork_MiniSoundtrack"],
