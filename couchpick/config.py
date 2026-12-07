@@ -32,8 +32,8 @@ PAD_LAYOUTS = ["xbox", "nintendo", "playstation"]
 PAD_LAYOUT_NAMES = {"xbox": "Xbox (A B X Y)", "nintendo": "Nintendo (B A Y X)", "playstation": "PlayStation"}
 
 DEFAULTS = {
-    # vendor:product of the gamepad(s) whose joystick device the menu reads
-    "devices": ["2dc8:310a"],
+    # "vendor:product" of the gamepad(s) to use; empty: any device with gamepad buttons
+    "devices": [],
     # .desktop file ids that have the Game category but are not games
     "exclude_desktop": [
         "steam.desktop",

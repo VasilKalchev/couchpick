@@ -1,13 +1,13 @@
 [Unit]
-Description=Gamepad game menu
-# Only inside a graphical session; started by the udev rule when the gamepad appears
+Description=Couchpick game menu (gamepad %i)
+# Only inside a graphical session; started by the udev rule when a joystick device appears
 After=graphical-session.target
 PartOf=graphical-session.target
 Requisite=graphical-session.target
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/python3 @DIR@/couchpick.py
+ExecStart=/usr/bin/python3 @DIR@/couchpick.py --device %i
 # Games are launched as their own transient units, so they survive this one exiting
 Restart=no
 Nice=-1

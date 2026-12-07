@@ -1,21 +1,23 @@
 # Couchpick
 
-Fullscreen game picker that pops up when the 8BitDo Ultimate 2C turns on.
+Fullscreen game picker that pops up when you turn your gamepad on.
 Lists native `.desktop` games, Bottles programs and Heroic (Epic) games, launches
 the one you pick and exits.
 
 ## How it works
 
-- `70-couchpick.rules`: udev rule. When the dongle switches to `2dc8:310a`
-  (pad on) it asks the systemd user manager to start `couchpick.service`.
+- `70-couchpick.rules`: udev rule. When a joystick device (`/dev/input/jsN`)
+  appears, it asks the systemd user manager to start `couchpick@jsN.service`.
   Nothing runs while you are not using the gamepad.
 - `couchpick.py`:
-  1. scans for games (about 0.3 s, no Qt loaded yet)
-  2. exits if a game is already running (`wineserver`, a Steam game, a native
+  1. exits unless that device is a gamepad (keyboard and mouse receivers often
+     add a joystick device too), or another menu is already open
+  2. scans for games (about 0.3 s, no Qt loaded yet)
+  3. exits if a game is already running (`wineserver`, a Steam game, a native
      game binary or its flatpak), so a pad that reconnects mid-game does nothing
-  3. otherwise shows the menu, reading `/dev/input/jsN` directly (event driven,
+  4. otherwise shows the menu, reading `/dev/input/jsN` directly (event driven,
      no polling)
-  4. launches the game in its own transient systemd unit and exits
+  5. launches the game in its own transient systemd unit and exits
 - Started by udev, the menu closes when the gamepad goes to sleep. Started by
   hand (`./couchpick.py`), it keeps running and picks the gamepad up whenever
   it turns on (inotify on `/dev/input`, no polling).
@@ -128,10 +130,59 @@ match? Give the lookup a better name with `art_names` (below).
 
 ## Install
 
+Needs Python 3.11+, PySide6 (`python3-pyside6` on Fedora, `pyside6` on Arch,
+`python3-pyside6.qtwidgets python3-pyside6.qtmultimedia` on Debian/Ubuntu) and
+systemd. Made for KDE Plasma on Wayland; other desktops should work, minus
+moving the window between screens.
+
 ```sh
+git clone https://github.com/VasilKalchev/couchpick.git ~/.local/share/couchpick-src
+cd ~/.local/share/couchpick-src
 ./install.sh     # user unit, .desktop file (window icon), udev rule (asks for sudo)
 ./uninstall.sh
 ```
+
+The installed files point at this folder, so keep it where it is (run
+`./install.sh` again after moving it).
+
+### Auto-launch
+
+After `./install.sh`, turning on (or plugging in) any gamepad opens the menu,
+as long as you are logged in to a graphical session. To check it, or if
+nothing happens:
+
+1. `./couchpick.py --force` opens the menu by hand. If the pad does not move
+   the cursor, the menu does not see it as a gamepad: go to step 3.
+2. Turn the pad off and on, then look at the log:
+
+   ```sh
+   journalctl --user -u 'couchpick@*' -b
+   ```
+
+   Nothing there means the udev rule did not fire: check that
+   `/etc/udev/rules.d/70-couchpick.rules` exists and that the pad creates a
+   `/dev/input/js*` device (`ls /dev/input/js*` with the pad on and off).
+3. Tell the menu which pad to use. Find its `vendor:product`:
+
+   ```sh
+   for j in /sys/class/input/js*; do
+     echo "$j: $(cat $j/device/id/vendor):$(cat $j/device/id/product) $(cat $j/device/name)"
+   done
+   ```
+
+   and put it at the top of `~/.config/couchpick/config.toml`:
+
+   ```toml
+   devices = ["2dc8:310a"]
+   ```
+
+   Only the pads listed then open the menu. This also helps with receivers that
+   stay plugged in while the pad is off and show up as a gamepad then too (the
+   8BitDo Ultimate 2C dongle is `2dc8:301c` with the pad off and `2dc8:310a`
+   with it on: list only the second).
+
+Without `devices`, any device with gamepad buttons counts; plain HID joysticks
+that only have joystick buttons need to be listed.
 
 ## Config
 
@@ -159,7 +210,7 @@ extra_exclude_titles = ["KMahjongg"]
 
 ```
 
-`devices` (gamepads to read, as `"vendor:product"`) must come before any
+`devices` (gamepads to use, as `"vendor:product"`, see Auto-launch) must come before any
 `[table]` such as `[art_names]` in the file, like every other plain key.
 
 The settings screen writes `~/.config/couchpick/settings.json`, which wins
@@ -170,5 +221,5 @@ over `config.toml` for the keys it holds.
 ```sh
 ./couchpick.py --list          # what it found, and the launch commands
 ./couchpick.py --force         # show even if a game seems to be running
-journalctl --user -u couchpick
+journalctl --user -u 'couchpick@*'
 ```

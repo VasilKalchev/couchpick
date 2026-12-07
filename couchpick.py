@@ -1,11 +1,13 @@
 #!/usr/bin/python3
 """Fullscreen game picker driven by a gamepad.
 
-Started by systemd (via a udev rule) when the gamepad appears. Lists native
+Started by systemd (via a udev rule, with --device jsN) when a gamepad appears. Lists native
 .desktop games, Bottles programs and Heroic (Epic) games, launches the chosen
 one and exits. Exits right away if a game already seems to be running.
 """
 
+import fcntl
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -14,12 +16,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from couchpick import artwork  # noqa: E402
 from couchpick.config import load_config  # noqa: E402
-from couchpick.games import (find_games, find_joystick, game_running, load_recent, primary_output,  # noqa: E402
-                         sort_games)
+from couchpick.games import (find_games, find_joystick, game_running, is_gamepad, load_recent,  # noqa: E402
+                             primary_output, sort_games)
+
+
+def arg(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[:-1] else None
+
+
+def take_lock():
+    """True if no other menu is open (one already up gets the new pad by itself). The lock
+    goes with the process."""
+    fd = os.open(Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "couchpick.lock", os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
 
 
 def main():
     cfg = load_config()
+    device = arg("--device")  # the joystick device that woke the udev rule
+    if device and not is_gamepad(Path("/sys/class/input") / Path(device).name, cfg["devices"]):
+        return 0  # a keyboard or mouse receiver with a joystick device, or a pad not in "devices"
+    if "--list" not in sys.argv and not take_lock():
+        print("couchpick: already open")
+        return 0
     games = find_games(cfg)
     if "--force" not in sys.argv:
         busy = game_running(games)
@@ -33,7 +56,8 @@ def main():
         return 0
     sort_games(games, cfg, load_recent())
     from couchpick import ui  # Qt loads only past this point
-    return ui.run(games, find_joystick(cfg["devices"]), cfg, None if cfg["screen"] else primary_output())
+    js = f"/dev/input/{Path(device).name}" if device else find_joystick(cfg["devices"])
+    return ui.run(games, js, cfg, None if cfg["screen"] else primary_output())
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import struct
 import sys
 import time
 from dataclasses import dataclass, field
@@ -349,15 +350,28 @@ def launch(game):
 # ---- joystick device and outputs ----
 
 
+BTN_GAMEPAD = 0x130  # BTN_SOUTH: the first gamepad button
+
+
+def is_gamepad(js, devices):
+    """js: a /sys/class/input/jsN directory. With devices given ("vendor:product"), one of
+    those; otherwise anything with gamepad buttons (keyboard and mouse receivers often add a
+    joystick device too, but without them)."""
+    try:
+        if devices:
+            ids = f"{(js / 'device/id/vendor').read_text().strip()}:{(js / 'device/id/product').read_text().strip()}"
+            return ids.lower() in {d.lower() for d in devices}
+        words = (js / "device/capabilities/key").read_text().split()  # highest word first
+    except OSError:
+        return False
+    bits = struct.calcsize("l") * 8
+    word = len(words) - 1 - BTN_GAMEPAD // bits
+    return word >= 0 and bool(int(words[word], 16) >> (BTN_GAMEPAD % bits) & 1)
+
+
 def find_joystick(devices):
-    wanted = {d.lower() for d in devices}
     for js in sorted(Path("/sys/class/input").glob("js*")):
-        try:
-            vendor = (js / "device/id/vendor").read_text().strip()
-            product = (js / "device/id/product").read_text().strip()
-        except OSError:
-            continue
-        if f"{vendor}:{product}".lower() in wanted:
+        if is_gamepad(js, devices):
             return f"/dev/input/{js.name}"
     return None
 
