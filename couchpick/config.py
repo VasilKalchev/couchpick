@@ -16,12 +16,12 @@ XDG_DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
 XDG_STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
 XDG_CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache"))
 
-CONFIG_FILE = XDG_CONFIG / "gamepad-menu" / "config.toml"
-SETTINGS_FILE = XDG_CONFIG / "gamepad-menu" / "settings.json"
-OLD_UI_STATE_FILE = XDG_STATE / "gamepad-menu" / "ui.json"
-RECENT_FILE = XDG_STATE / "gamepad-menu" / "recent.json"
-ART_CACHE = XDG_CACHE / "gamepad-menu" / "art"
-SOUND_DIR = XDG_CACHE / "gamepad-menu" / "sounds"
+CONFIG_FILE = XDG_CONFIG / "couchpick" / "config.toml"
+SETTINGS_FILE = XDG_CONFIG / "couchpick" / "settings.json"
+OLD_UI_STATE_FILE = XDG_STATE / "couchpick" / "ui.json"
+RECENT_FILE = XDG_STATE / "couchpick" / "recent.json"
+ART_CACHE = XDG_CACHE / "couchpick" / "art"
+SOUND_DIR = XDG_CACHE / "couchpick" / "sounds"
 
 VIEWS = ["posters", "thumbnails"]
 SORTS = ["recent", "name", "custom"]
@@ -116,7 +116,7 @@ def load_config():
     except FileNotFoundError:
         user = {}
     except (OSError, tomllib.TOMLDecodeError) as e:
-        print(f"gamepad-menu: bad config {CONFIG_FILE}: {e}", file=sys.stderr)
+        print(f"couchpick: bad config {CONFIG_FILE}: {e}", file=sys.stderr)
         user = {}
     for key, value in user.items():
         if key.startswith("extra_") and isinstance(cfg.get(key[6:]), list):
@@ -146,4 +146,4 @@ def save_settings(cfg):
         write_json(SETTINGS_FILE, {k: cfg[k] for k in MENU_SETTINGS}, indent=1)
         OLD_UI_STATE_FILE.unlink(missing_ok=True)
     except OSError as e:
-        print(f"gamepad-menu: cannot save settings: {e}", file=sys.stderr)
+        print(f"couchpick: cannot save settings: {e}", file=sys.stderr)

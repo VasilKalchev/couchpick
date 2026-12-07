@@ -20,7 +20,7 @@ from .config import ART_CACHE, read_json, write_json
 
 INDEX_FILE = ART_CACHE / "online.json"
 STEAM_ASSETS = "https://shared.akamai.steamstatic.com/store_item_assets/"
-USER_AGENT = "gamepad-menu/1.0 (local game launcher)"
+USER_AGENT = "couchpick/1.0 (local game launcher)"
 RETRY_MISSES_AFTER = 7 * 86400
 # store entries that are not the game itself
 NOISE = {"soundtrack", "ost", "dlc", "artbook", "demo", "upgrade", "pack", "bundle",
@@ -254,7 +254,7 @@ def lookup(term, kinds):
         try:
             res = source(term)
         except Exception as e:
-            print(f"gamepad-menu: {source.__name__}({term!r}) failed: {e}", file=sys.stderr)
+            print(f"couchpick: {source.__name__}({term!r}) failed: {e}", file=sys.stderr)
             continue
         for k in kinds:
             found[k] = found[k] or (res or {}).get(k) or None
@@ -278,7 +278,7 @@ def fetch_missing(wanted, on_found):
                 try:
                     on_found(key, k, download(entry[k]))
                 except Exception as e:
-                    print(f"gamepad-menu: download failed for {term!r}: {e}", file=sys.stderr)
+                    print(f"couchpick: download failed for {term!r}: {e}", file=sys.stderr)
 
 
 # ---- images chosen by hand (game settings) ----
@@ -314,7 +314,7 @@ def online_images(term):
         try:
             res = source(term)
         except Exception as e:
-            print(f"gamepad-menu: {source.__name__}({term!r}) failed: {e}", file=sys.stderr)
+            print(f"couchpick: {source.__name__}({term!r}) failed: {e}", file=sys.stderr)
             continue
         if isinstance(res, dict):
             res = [res.get("tall"), res.get("wide")]
@@ -356,4 +356,4 @@ def candidates(game, cfg, on_found):
             try:
                 offer(futures[fut], fut.result())
             except Exception as e:
-                print(f"gamepad-menu: download failed: {futures[fut]}: {e}", file=sys.stderr)
+                print(f"couchpick: download failed: {futures[fut]}: {e}", file=sys.stderr)

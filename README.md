@@ -1,4 +1,4 @@
-# gamepad-menu
+# Couchpick
 
 Fullscreen game picker that pops up when the 8BitDo Ultimate 2C turns on.
 Lists native `.desktop` games, Bottles programs and Heroic (Epic) games, launches
@@ -6,10 +6,10 @@ the one you pick and exits.
 
 ## How it works
 
-- `70-gamepad-menu.rules`: udev rule. When the dongle switches to `2dc8:310a`
-  (pad on) it asks the systemd user manager to start `gamepad-menu.service`.
+- `70-couchpick.rules`: udev rule. When the dongle switches to `2dc8:310a`
+  (pad on) it asks the systemd user manager to start `couchpick.service`.
   Nothing runs while you are not using the gamepad.
-- `gamepad_menu.py`:
+- `couchpick.py`:
   1. scans for games (about 0.3 s, no Qt loaded yet)
   2. exits if a game is already running (`wineserver`, a Steam game, a native
      game binary or its flatpak), so a pad that reconnects mid-game does nothing
@@ -17,12 +17,12 @@ the one you pick and exits.
      no polling)
   4. launches the game in its own transient systemd unit and exits
 - Started by udev, the menu closes when the gamepad goes to sleep. Started by
-  hand (`./gamepad_menu.py`), it keeps running and picks the gamepad up whenever
+  hand (`./couchpick.py`), it keeps running and picks the gamepad up whenever
   it turns on (inotify on `/dev/input`, no polling).
 
-Code: `gmenu/config.py` (settings), `gmenu/games.py` (finding, launching,
-"already in a game"), `gmenu/artwork.py` (online covers), `gmenu/ui.py` (the menu),
-`gmenu/paint.py` (drawing helpers and tile layout), `gmenu/sound.py` (cursor sounds).
+Code: `couchpick/config.py` (settings), `couchpick/games.py` (finding, launching,
+"already in a game"), `couchpick/artwork.py` (online covers), `couchpick/ui.py` (the menu),
+`couchpick/paint.py` (drawing helpers and tile layout), `couchpick/sound.py` (cursor sounds).
 
 ## Controls
 
@@ -120,7 +120,7 @@ whose poster is not roughly 2:3:
 
 Titles are matched loosely ("GTA" means "Grand Theft Auto", text in brackets
 is dropped, trailing words are dropped until something matches). Results and
-misses are cached in `~/.cache/gamepad-menu/art/online.json`; misses are
+misses are cached in `~/.cache/couchpick/art/online.json`; misses are
 retried after a week. Delete an entry there to look a game up again. Wrong
 match? Give the lookup a better name with `art_names` (below).
 
@@ -133,7 +133,7 @@ match? Give the lookup a better name with `art_names` (below).
 
 ## Config
 
-Optional `~/.config/gamepad-menu/config.toml`, for what the settings screen
+Optional `~/.config/couchpick/config.toml`, for what the settings screen
 does not cover:
 
 ```toml
@@ -160,13 +160,13 @@ extra_exclude_titles = ["KMahjongg"]
 `devices` (gamepads to read, as `"vendor:product"`) must come before any
 `[table]` such as `[art_names]` in the file, like every other plain key.
 
-The settings screen writes `~/.config/gamepad-menu/settings.json`, which wins
+The settings screen writes `~/.config/couchpick/settings.json`, which wins
 over `config.toml` for the keys it holds.
 
 ## Debug
 
 ```sh
-./gamepad_menu.py --list          # what it found, and the launch commands
-./gamepad_menu.py --force         # show even if a game seems to be running
-journalctl --user -u gamepad-menu
+./couchpick.py --list          # what it found, and the launch commands
+./couchpick.py --force         # show even if a game seems to be running
+journalctl --user -u couchpick
 ```

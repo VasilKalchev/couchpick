@@ -113,7 +113,7 @@ def find_bottles(cfg):
     try:
         import yaml
     except ImportError:
-        print("gamepad-menu: PyYAML missing, skipping Bottles", file=sys.stderr)
+        print("couchpick: PyYAML missing, skipping Bottles", file=sys.stderr)
         return []
     hidden = {n.lower() for n in cfg["exclude_bottles"]}
     roots = [
@@ -230,7 +230,7 @@ def find_games(cfg):
         try:
             games += finder(cfg)
         except Exception as e:  # one broken source must not kill the menu
-            print(f"gamepad-menu: {finder.__name__} failed: {e}", file=sys.stderr)
+            print(f"couchpick: {finder.__name__} failed: {e}", file=sys.stderr)
     hidden = {t.lower() for t in cfg["exclude_titles"]}
     return [g for g in games if g.title.lower() not in hidden]
 
@@ -320,26 +320,26 @@ def save_recent(key):
         pass
 
 
-# runs the game and, if it fails, writes its exit status to $GMENU_STATUS for the menu to show
-_STATUS_WRAPPER = '"$@"; s=$?; [ "$s" -ne 0 ] && echo "$s" > "$GMENU_STATUS"; exit "$s"'
+# runs the game and, if it fails, writes its exit status to $COUCHPICK_STATUS for the menu to show
+_STATUS_WRAPPER = '"$@"; s=$?; [ "$s" -ne 0 ] && echo "$s" > "$COUCHPICK_STATUS"; exit "$s"'
 
 
 def launch(game):
     """Start the game in its own transient systemd unit so it outlives the menu.
     Returns a file that appears, holding the exit status, if the game fails."""
     cwd = game.cwd if game.cwd and os.path.isdir(game.cwd) else str(HOME)
-    unit = f"gamepad-menu-game-{int(time.time())}"
+    unit = f"couchpick-game-{int(time.time())}"
     runtime = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
     status = Path(runtime) / f"{unit}.status"
     status.unlink(missing_ok=True)
     argv = ["sh", "-c", _STATUS_WRAPPER, "sh"] + game.argv
     cmd = ["systemd-run", "--user", "--collect", "--quiet", f"--unit={unit}",
-           f"--working-directory={cwd}", f"--setenv=GMENU_STATUS={status}", "--"] + argv
+           f"--working-directory={cwd}", f"--setenv=COUCHPICK_STATUS={status}", "--"] + argv
     try:
         subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, timeout=15)
     except (OSError, subprocess.SubprocessError) as e:
-        print(f"gamepad-menu: launch failed, falling back to direct spawn: {e}", file=sys.stderr)
-        subprocess.Popen(argv, cwd=cwd, start_new_session=True, env={**os.environ, "GMENU_STATUS": str(status)},
+        print(f"couchpick: launch failed, falling back to direct spawn: {e}", file=sys.stderr)
+        subprocess.Popen(argv, cwd=cwd, start_new_session=True, env={**os.environ, "COUCHPICK_STATUS": str(status)},
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL)
     save_recent(game.key)
@@ -386,7 +386,7 @@ def kwin_move_window(output):
     cannot place itself. False if KWin cannot be asked."""
     if not shutil.which("gdbus"):
         return False
-    path = XDG_CACHE / "gamepad-menu" / "move-window.js"
+    path = XDG_CACHE / "couchpick" / "move-window.js"
 
     def call(obj, method, *args):
         return subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", obj,
@@ -394,8 +394,8 @@ def kwin_move_window(output):
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(KWIN_MOVE_SCRIPT % {"name": json.dumps(output), "pid": os.getpid()})
-        call("/Scripting", "org.kde.kwin.Scripting.unloadScript", "gamepad-menu-move")  # the last one
-        res = call("/Scripting", "org.kde.kwin.Scripting.loadScript", str(path), "gamepad-menu-move")
+        call("/Scripting", "org.kde.kwin.Scripting.unloadScript", "couchpick-move")  # the last one
+        res = call("/Scripting", "org.kde.kwin.Scripting.loadScript", str(path), "couchpick-move")
         sid = res.stdout.strip().strip("(),")
         if res.returncode or not sid.lstrip("-").isdigit() or int(sid) < 0:
             return False

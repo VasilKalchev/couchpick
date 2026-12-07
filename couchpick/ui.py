@@ -95,7 +95,7 @@ class Fetcher(QObject):
                     try:
                         job(self.found.emit)
                     except Exception as e:
-                        print(f"gamepad-menu: artwork job failed: {e}", file=sys.stderr)
+                        print(f"couchpick: artwork job failed: {e}", file=sys.stderr)
             finally:
                 self.done.emit()
         self.running += 1
@@ -274,7 +274,7 @@ class Menu(QWidget):
         try:
             self.tick.setSource(QUrl.fromLocalFile(str(sound_file(name))))
         except OSError as e:
-            print(f"gamepad-menu: cannot write sound: {e}", file=sys.stderr)
+            print(f"couchpick: cannot write sound: {e}", file=sys.stderr)
             return
         self.tick.setVolume(float(self.cfg["sound_volume"]))
 
@@ -395,10 +395,10 @@ class Menu(QWidget):
                 self.open_retries += 1
                 QTimer.singleShot(200, self._devices_changed)
             else:
-                print(f"gamepad-menu: cannot open {path}: {e}", file=sys.stderr)
+                print(f"couchpick: cannot open {path}: {e}", file=sys.stderr)
             return
         self.open_retries = 0
-        print(f"gamepad-menu: reading {path}", flush=True)
+        print(f"couchpick: reading {path}", flush=True)
         self.notifier = QSocketNotifier(self.js_fd, QSocketNotifier.Read, self)
         self.notifier.activated.connect(self._read_js)
 
@@ -412,7 +412,7 @@ class Menu(QWidget):
         if self.close_on_disconnect:
             self.close_menu("gamepad disconnected")
             return
-        print("gamepad-menu: gamepad disconnected, waiting for it", flush=True)
+        print("couchpick: gamepad disconnected, waiting for it", flush=True)
         self.notifier.setEnabled(False)
         self.notifier.deleteLater()
         self.notifier = None
@@ -714,11 +714,11 @@ class Menu(QWidget):
             self.ensure_visible()
 
     def close_menu(self, reason):
-        print(f"gamepad-menu: closing, {reason}", flush=True)
+        print(f"couchpick: closing, {reason}", flush=True)
         self.app.quit()
 
     def closeEvent(self, ev):  # window closed by the compositor / user
-        print("gamepad-menu: closing, window closed", flush=True)
+        print("couchpick: closing, window closed", flush=True)
         self.app.quit()
 
     # ---- actions ----------------------------------------------------------
@@ -800,7 +800,7 @@ class Menu(QWidget):
         if not self.games:
             return
         game = self.launching["game"] if self.launching else self.games[self.sel]
-        print(f"gamepad-menu: launching {game.title}", flush=True)
+        print(f"couchpick: launching {game.title}", flush=True)
         self.cancel_hold()
         self.held = None
         self.repeat.stop()
@@ -833,7 +833,7 @@ class Menu(QWidget):
                 status.unlink()
             except OSError:
                 code = "?"
-            print(f"gamepad-menu: {state['game'].title} exited with status {code}", flush=True)
+            print(f"couchpick: {state['game'].title} exited with status {code}", flush=True)
             state["error"] = code
             self.launch_timer.stop()
             self.update()
@@ -1200,7 +1200,7 @@ class Menu(QWidget):
             try:
                 artwork.candidates(g, cfg, lambda ref, path: self.picker.found.emit(req, ref, path))
             except Exception as e:
-                print(f"gamepad-menu: image search failed: {e}", file=sys.stderr)
+                print(f"couchpick: image search failed: {e}", file=sys.stderr)
             finally:
                 self.picker.done.emit(req)
         threading.Thread(target=work, daemon=True).start()
@@ -1670,7 +1670,7 @@ class Menu(QWidget):
         }.get(code, (f"{name} quit right away",
                      "It closed as soon as it started. Try again, or open it in its own launcher to see why."))
         self.draw_message(p, head, body, ERROR, top,
-                          note=f"Exit status {code}. On the desktop, gamepad_menu.py --list shows its command.")
+                          note=f"Exit status {code}. On the desktop, couchpick.py --list shows its command.")
         fh = self.lay.footer
         p.setFont(font(self.hint_font()))
         grey = QColor("#6b7080")
@@ -2046,7 +2046,7 @@ def quit_on_signals(app):
             rsock.recv(64)
         except BlockingIOError:
             return
-        print("gamepad-menu: closing, signal received", flush=True)
+        print("couchpick: closing, signal received", flush=True)
         app.quit()
 
     notifier = QSocketNotifier(rsock.fileno(), QSocketNotifier.Read, app)
@@ -2057,8 +2057,8 @@ def quit_on_signals(app):
 def run(games, js_path, cfg, primary_name):
     app = QApplication(sys.argv)
     quit_on_signals(app)
-    app.setApplicationName("gamepad-menu")
-    app.setDesktopFileName("gamepad-menu")
+    app.setApplicationName("couchpick")
+    app.setDesktopFileName("couchpick")
     app.setWindowIcon(QIcon.fromTheme("input-gaming"))
     menu = Menu(app, games, js_path, cfg)
     name = cfg["screen"] or primary_name
