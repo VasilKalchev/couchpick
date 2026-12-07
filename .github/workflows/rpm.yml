@@ -1,0 +1,49 @@
+# Builds the RPM. On a version tag (v1.2.3) it is attached to that GitHub release, for
+# people who install by downloading it; started by hand, it is only kept as a build artifact.
+name: RPM
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Build tools
+        run: dnf -y install git rpm-build make desktop-file-utils appstream systemd-rpm-macros python3-pyside6 python3-pyyaml
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$PWD"
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' couchpick/__init__.py)
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match version $version (make bump)"; exit 1
+          fi
+          mkdir -p out
+          git archive --prefix="couchpick-$version/" -o "out/couchpick-$version.tar.gz" HEAD
+          # no dist tag: one noarch package for every Fedora release
+          rpmbuild -bb --define "_sourcedir $PWD/out" --define "_rpmdir $PWD/out" --define "dist %{nil}" couchpick.spec
+          mv out/noarch/*.rpm out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: out/*.rpm
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dnf -y install gh
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Couchpick ${GITHUB_REF_NAME#v}" --notes "Fedora: download the .rpm below and open it to install."
+          gh release upload "$GITHUB_REF_NAME" out/*.rpm --repo "$GITHUB_REPOSITORY" --clobber
