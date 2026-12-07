@@ -1,6 +1,7 @@
 # COPR "make srpm" build: builds the source RPM from this checkout.
 # COPR calls: make -f .copr/Makefile srpm outdir=<dir> spec=<spec>
-TOP := $(shell git rev-parse --show-toplevel)
+# the checkout, found from this file (git is not installed yet when make reads it)
+TOP := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 VERSION := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' $(TOP)/couchpick/__init__.py)
 
 srpm:
