@@ -1,5 +1,7 @@
 # Builds the RPM. On a version tag (v1.2.3) it is attached to that GitHub release, for
-# people who install by downloading it; started by hand, it is only kept as a build artifact.
+# people who install by downloading it, and COPR is asked to build the release too (the
+# package in va5yx/couchpick builds main, which the tag points at). Started by hand, the
+# RPM is only kept as a build artifact.
 name: RPM
 
 on:
@@ -47,3 +49,9 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Couchpick ${GITHUB_REF_NAME#v}" --notes "Fedora: download the .rpm below and open it to install."
           gh release upload "$GITHUB_REF_NAME" out/*.rpm --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Build it on COPR too
+        if: github.ref_type == 'tag'
+        env:
+          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}
+        run: curl -fsS -X POST "$COPR_WEBHOOK"
