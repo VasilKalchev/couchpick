@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from couchpick import demo  # noqa: E402
 
-demo.sandbox()
+demo.sandbox(sound=False)
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 

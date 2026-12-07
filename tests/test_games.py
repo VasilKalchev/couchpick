@@ -21,7 +21,7 @@ class Sorting(unittest.TestCase):
     def test_recent_first_then_by_name(self):
         self.cfg["sort"] = "recent"
         sort_games(self.games, self.cfg, self.recent)
-        self.assertEqual(titles(self.games)[:3], ["Switchback Postal", "Neon Drift Syndicate", "Saltmarsh Cartographer"])
+        self.assertEqual(titles(self.games)[:3], ["0 A.D.", "Veloren", "SuperTuxKart"])
         never = titles(self.games)[8:]  # not played: by name
         self.assertEqual(never, sorted(never, key=str.lower))
 
@@ -32,9 +32,9 @@ class Sorting(unittest.TestCase):
 
     def test_custom_keeps_listed_order_and_puts_new_games_last(self):
         self.cfg["sort"] = "custom"
-        self.cfg["order"] = [demo.key("Quayside Signal"), demo.key("Kitefall")]
+        self.cfg["order"] = [demo.key("Naev"), demo.key("Xonotic")]
         sort_games(self.games, self.cfg, self.recent)
-        self.assertEqual(titles(self.games)[:3], ["Quayside Signal", "Kitefall", "Switchback Postal"])
+        self.assertEqual(titles(self.games)[:3], ["Naev", "Xonotic", "0 A.D."])
 
 
 class ShortTitles(unittest.TestCase):
@@ -42,7 +42,7 @@ class ShortTitles(unittest.TestCase):
         abbr = DEFAULTS["abbreviations"]
         self.assertEqual(short_title("Pocket Siege Tactics: The Definitive Edition", abbr), "Pocket Siege Tactics: DE")
         self.assertEqual(short_title("Grand Theft Auto 5", abbr), "GTA5")
-        self.assertEqual(short_title("Kitefall", abbr), "Kitefall")
+        self.assertEqual(short_title("Veloren", abbr), "Veloren")
 
     def test_empty_switches_one_off(self):
         abbr = {**DEFAULTS["abbreviations"], "The Definitive Edition": "", "Definitive Edition": ""}

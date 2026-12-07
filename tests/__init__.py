@@ -9,4 +9,4 @@ os.environ["COUCHPICK_DEMO_DIR"] = tempfile.mkdtemp(prefix="couchpick-tests-")
 
 from couchpick import demo  # noqa: E402
 
-demo.sandbox()  # before anything imports couchpick.config
+demo.sandbox(sound=False)  # before anything imports couchpick.config

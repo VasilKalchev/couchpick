@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-DEMO = "--demo" in sys.argv  # made-up games in a sandbox of their own: see couchpick/demo.py
+DEMO = "--demo" in sys.argv  # demo games in a sandbox of their own: see couchpick/demo.py
 if DEMO:
     from couchpick import demo
     demo.sandbox()  # before couchpick.config reads the XDG folders

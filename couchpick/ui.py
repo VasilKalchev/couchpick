@@ -584,18 +584,33 @@ class Menu(QWidget):
             d = None if x == 0 else ("left" if x < 0 else "right")
         else:
             d = "up" if y < 0 else "down"
-        if d == self.held:
-            return
+        if d != self.held:
+            self.hold_direction(d)
+
+    # a held direction moves once, waits, then repeats, a little faster each time: still slow
+    # enough to stop on the one you want, and a long list does not take forever
+    REPEAT_DELAY = 400  # ms before the first repeat
+    REPEAT_FIRST = 150  # ms between the first repeats
+    REPEAT_FASTEST = 70  # about 14 a second, reached after some 2.5 seconds
+    REPEAT_SPEEDUP = 0.95  # each repeat waits this much of the one before
+
+    def hold_direction(self, d):
+        """Start (d) or stop (None) moving in a held direction: stick, d-pad or arrow key."""
         self.held = d
         self.repeat.stop()
         if d:
             self.move(d)
-            self.repeat.start(380)
+            self.repeat.start(self.REPEAT_DELAY)
 
     def _repeat(self):
-        if self.held:
-            self.move(self.held)
-            self.repeat.setInterval(110)
+        if not self.held:
+            self.repeat.stop()
+            return
+        self.move(self.held)
+        if self.repeat.interval() == self.REPEAT_DELAY:
+            self.repeat.setInterval(self.REPEAT_FIRST)
+        else:
+            self.repeat.setInterval(max(self.REPEAT_FASTEST, round(self.repeat.interval() * self.REPEAT_SPEEDUP)))
 
     def keyPressEvent(self, ev):
         key, d = ev.key(), KEY_MOVES.get(ev.key())
@@ -613,13 +628,18 @@ class Menu(QWidget):
                 self.move_game(self.games_sel, self.games_sel + (1 if d == "down" else -1))
                 self.update()
         elif d:
-            self.move(d)
+            if not ev.isAutoRepeat():  # the timer repeats it, speeding up (see hold_direction)
+                self.hold_direction(d)
         elif key in KEY_BUTTONS:
             self.button(KEY_BUTTONS[key])
 
     def keyReleaseEvent(self, ev):
-        if not ev.isAutoRepeat() and KEY_BUTTONS.get(ev.key()) == BTN_B:
+        if ev.isAutoRepeat():
+            return
+        if KEY_BUTTONS.get(ev.key()) == BTN_B:
             self.button_up(BTN_B)
+        elif KEY_MOVES.get(ev.key()) and KEY_MOVES[ev.key()] == self.held:
+            self.hold_direction(None)
 
     # ---- mouse ------------------------------------------------------------
     def add_hit(self, rect, click=None, hover=None):
@@ -846,6 +866,10 @@ class Menu(QWidget):
             self.close_menu("game started")
 
     def changeEvent(self, ev):
+        # an arrow key held while the focus goes elsewhere never comes up here: stop it (the pad
+        # is read from its device whatever has the focus, so a held stick goes on)
+        if ev.type() == QEvent.ActivationChange and not self.isActiveWindow() and self.input == "keys" and self.held:
+            self.hold_direction(None)
         # the game's window took the focus: it is up, the menu's job is done
         if ev.type() == QEvent.ActivationChange and self.launching and not self.launching["error"] \
                 and not self.isActiveWindow() and time.monotonic() - self.launching["t0"] > 0.3:
