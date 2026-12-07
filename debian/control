@@ -1,0 +1,34 @@
+Source: couchpick
+Section: games
+Priority: optional
+Maintainer: Vasil Kalchev <VasilKalchev@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               python3 (>= 3.11),
+               python3-pyside6.qtwidgets,
+               python3-pyside6.qtmultimedia,
+               python3-yaml,
+               libqt6svg6,
+               desktop-file-utils,
+               appstream
+Standards-Version: 4.7.2
+Homepage: https://github.com/VasilKalchev/couchpick
+Vcs-Browser: https://github.com/VasilKalchev/couchpick
+Rules-Requires-Root: no
+
+Package: couchpick
+Architecture: all
+Depends: ${misc:Depends},
+         python3 (>= 3.11),
+         python3-pyside6.qtcore,
+         python3-pyside6.qtgui,
+         python3-pyside6.qtwidgets,
+         python3-pyside6.qtmultimedia,
+         python3-yaml,
+         libqt6svg6,
+         udev
+Recommends: libglib2.0-bin
+Description: game picker that opens when you turn your gamepad on
+ Turn the gamepad on and a fullscreen menu of every installed game appears:
+ native games, Bottles programs and Heroic (Epic) games in one list. Pick one
+ with the pad, it launches, and the menu gets out of the way. Nothing runs in
+ the background while the pad is off.

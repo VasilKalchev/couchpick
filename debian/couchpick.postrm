@@ -1,0 +1,9 @@
+#!/bin/sh
+# Takes away the package repository that the postinst added, when the package is purged.
+set -e
+
+if [ "$1" = purge ]; then
+    rm -f /etc/apt/sources.list.d/couchpick.sources
+fi
+
+#DEBHELPER#

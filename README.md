@@ -6,25 +6,68 @@ the one you pick and exits.
 
 ## Install
 
+Every package adds Couchpick's repository on the
+[openSUSE Build Service](https://build.opensuse.org/package/show/home:va5yx/couchpick), so updates
+then come with system updates, through Discover like any other app.
+
 ### Fedora
 
 Download the `.rpm` from the
-[latest release](https://github.com/VasilKalchev/couchpick/releases/latest) and
-open it: Discover installs it. Updates then come through Discover like any other
-app (the package adds its repository).
-
-Or from a terminal:
+[latest release](https://github.com/VasilKalchev/couchpick/releases/latest) and open it: Discover
+installs it. Or from a terminal:
 
 ```sh
-sudo dnf copr enable va5yx/couchpick
+curl -fsSL https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/couchpick.repo \
+  | sed 's/@REPO@/Fedora_$releasever/g' | sudo tee /etc/yum.repos.d/couchpick.repo
 sudo dnf install couchpick
+```
+
+### Bazzite, Aurora, Kinoite (Fedora Atomic)
+
+These install system packages by layering them onto the image, then rebooting. Add the repository
+as above, then:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/couchpick.repo \
+  | sed 's/@REPO@/Fedora_$releasever/g' | sudo tee /etc/yum.repos.d/couchpick.repo
+rpm-ostree install couchpick
+systemctl reboot
+```
+
+Updates come with the system's own (`rpm-ostree upgrade`, or Bazzite's automatic updates). Layer
+it from the repository rather than the downloaded `.rpm`: a layered local file never updates.
+
+### openSUSE Tumbleweed
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/VasilKalchev/couchpick/main/data/couchpick.repo \
+  | sed 's/@REPO@/openSUSE_Tumbleweed/g' | sudo tee /etc/zypp/repos.d/couchpick.repo
+sudo zypper --gpg-auto-import-keys install couchpick
+```
+
+### Debian 13, Ubuntu 26.04 (Kubuntu, KDE neon)
+
+Download the `.deb` from the
+[latest release](https://github.com/VasilKalchev/couchpick/releases/latest) and open it, or:
+
+```sh
+sudo apt install ./couchpick_*_all.deb
+```
+
+Older releases (Ubuntu 24.04, Debian 12) have no PySide6 package, so Couchpick can't be installed
+there as a package.
+
+### Arch, CachyOS, EndeavourOS, Manjaro
+
+From the [AUR](https://aur.archlinux.org/packages/couchpick), with an AUR helper:
+
+```sh
+yay -S couchpick
 ```
 
 ### Other distributions
 
-Install Python 3.11+, PySide6 and PyYAML (`pyside6 python-yaml` on Arch;
-`python3-pyside6.qtwidgets python3-pyside6.qtmultimedia python3-yaml` on
-Debian/Ubuntu), then:
+Install Python 3.11+, PySide6 (with QtSvg and QtMultimedia) and PyYAML, then:
 
 ```sh
 git clone https://github.com/VasilKalchev/couchpick.git
@@ -220,10 +263,15 @@ over `config.toml` for the keys it holds.
 
 ## Demo, tests, screenshots
 
-`couchpick --demo` shows made-up games with generated art (`couchpick/demo.py`)
+`couchpick --demo` shows a list of open-source games (`couchpick/demo.py`)
 instead of yours, with its own settings and play history, so nothing real is
 touched. `make test` runs the tests on the same games, and `make screenshots`
 renders `data/screenshots/` from them.
+
+Their posters (`data/demo-art/`, rebuilt by `make demo-art`) are made from each
+game's own artwork and logo, and are under those games' licenses, not MIT: see
+`data/demo-art/CREDITS.md`. The same goes for the screenshots. They are not in
+the package, so an installed `couchpick --demo` shows icons instead.
 
 ## Debug
 
@@ -241,13 +289,15 @@ while an installed copy is not around to auto-launch).
 ## Releasing
 
 ```sh
-make bump VERSION=0.2.0   # __init__.py, couchpick.spec, a new release in the metainfo
+make bump VERSION=0.2.0   # every version: __init__.py, the spec, debian/, the dsc, the PKGBUILD, the metainfo
 # describe the release in data/io.github.vasilkalchev.couchpick.metainfo.xml
 make check
 git commit -am "Release 0.2.0" && git tag -a v0.2.0 -m 0.2.0 && git push --follow-tags
 ```
 
-COPR builds the package from the pushed commit (`.copr/Makefile`).
+The tag's workflow attaches the `.rpm` and `.deb` to the GitHub release and starts the openSUSE
+Build Service (`packaging/obs/`), which builds every distribution's repository. The AUR package
+(`packaging/arch/PKGBUILD`) is pushed to the AUR by hand.
 
 ## License
 

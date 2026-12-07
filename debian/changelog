@@ -1,0 +1,5 @@
+couchpick (0.1.1-1) unstable; urgency=medium
+
+  * Packaged for Debian and Ubuntu.
+
+ -- Vasil Kalchev <VasilKalchev@users.noreply.github.com>  Mon, 07 Dec 2026 12:00:00 +0000

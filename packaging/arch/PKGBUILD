@@ -1,0 +1,27 @@
+# Maintainer: Vasil Kalchev <VasilKalchev at users dot noreply dot github dot com>
+# For the AUR (aur.archlinux.org/packages/couchpick); make bump keeps pkgver in step.
+pkgname=couchpick
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Game picker that opens when you turn your gamepad on"
+arch=('any')
+url="https://github.com/VasilKalchev/couchpick"
+license=('MIT')
+depends=('python' 'pyside6' 'qt6-svg' 'qt6-multimedia' 'python-yaml' 'systemd')
+optdepends=('glib2: moving the window to another screen on KDE (gdbus)')
+makedepends=('make')
+checkdepends=('desktop-file-utils' 'appstream')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr \
+    UDEVRULESDIR=/usr/lib/udev/rules.d USERUNITDIR=/usr/lib/systemd/user
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

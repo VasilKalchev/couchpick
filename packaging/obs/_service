@@ -1,0 +1,21 @@
+<!-- The openSUSE Build Service package home:va5yx/couchpick: on each run (started by the
+     release workflow) it takes main from GitHub, which the new release tag points at, names the
+     tarball after that tag, and builds the rpm (couchpick.spec) and the deb (couchpick.dsc, with
+     debian/ from the tarball) for every distribution the project has. -->
+<services>
+  <service name="tar_scm">
+    <param name="url">https://github.com/VasilKalchev/couchpick.git</param>
+    <param name="scm">git</param>
+    <param name="revision">main</param>
+    <param name="versionformat">@PARENT_TAG@</param>
+    <param name="versionrewrite-pattern">v(.*)</param>
+    <param name="filename">couchpick</param>
+    <param name="extract">couchpick.spec</param>
+    <param name="extract">packaging/obs/couchpick.dsc</param>
+  </service>
+  <service name="recompress">
+    <param name="file">*.tar</param>
+    <param name="compression">gz</param>
+  </service>
+  <service name="set_version"/>
+</services>

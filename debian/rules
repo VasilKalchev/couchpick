@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+# Installs with the project's Makefile, tests with it too (offscreen Qt).
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/couchpick PREFIX=/usr \
+		UDEVRULESDIR=/usr/lib/udev/rules.d USERUNITDIR=/usr/lib/systemd/user
+	# the signing key of the package repository on the openSUSE Build Service, for the postinst
+	if [ -f data/obs-repo.asc ]; then \
+		install -Dm644 data/obs-repo.asc $(CURDIR)/debian/couchpick/usr/share/keyrings/couchpick.asc; fi
+
+override_dh_auto_test:
+	$(MAKE) check test

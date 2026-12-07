@@ -1,0 +1,39 @@
+#!/bin/sh
+# Adds the package repository on the openSUSE Build Service, so that updates come with system
+# updates (Discover, apt), also when the .deb was downloaded and opened by hand. Only for the
+# releases it builds for; the file is left alone once there, so it can be edited or emptied.
+set -e
+
+OBS=https://download.opensuse.org/repositories/home:/va5yx
+LIST=/etc/apt/sources.list.d/couchpick.sources
+
+repo_name() {
+    . /etc/os-release
+    # Ubuntu's flavours and derivatives (Kubuntu, KDE neon, Mint, Pop!_OS) use its packages
+    if [ -r /etc/upstream-release/lsb-release ]; then
+        . /etc/upstream-release/lsb-release
+        ID=ubuntu VERSION_ID=$DISTRIB_RELEASE
+    elif [ "$ID" != debian ] && [ "$ID" != ubuntu ]; then
+        case " $ID_LIKE " in *" ubuntu "*) ID=ubuntu ;; esac
+    fi
+    case "$ID:${VERSION_ID:-testing}" in
+        debian:13) echo Debian_13 ;;
+        debian:testing) echo Debian_Testing ;;
+        ubuntu:26.04|ubuntu:26.10) echo "xUbuntu_$VERSION_ID" ;;
+    esac
+}
+
+if [ "$1" = configure ] && [ ! -e "$LIST" ] && [ -f /usr/share/keyrings/couchpick.asc ]; then
+    name=$(repo_name || true)
+    if [ -n "$name" ]; then
+        cat > "$LIST" <<SOURCES
+# Added by the couchpick package, for its updates. Empty this file to stop them.
+Types: deb
+URIs: $OBS/$name/
+Suites: /
+Signed-By: /usr/share/keyrings/couchpick.asc
+SOURCES
+    fi
+fi
+
+#DEBHELPER#

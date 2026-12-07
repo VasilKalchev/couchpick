@@ -1,8 +1,9 @@
-# Builds the RPM. On a version tag (v1.2.3) it is attached to that GitHub release, for
-# people who install by downloading it, and COPR is asked to build the release too (the
-# package in va5yx/couchpick builds main, which the tag points at). Started by hand, the
-# RPM is only kept as a build artifact.
-name: RPM
+# Builds the .rpm (on Fedora) and the .deb (on Debian 13; the same file installs on Ubuntu
+# 26.04). On a version tag (v1.2.3) both are attached to that GitHub release, for people who
+# install by downloading, and the openSUSE Build Service is asked to build the release for every
+# distribution's repository (it takes main, which the tag points at). Started by hand, the
+# packages are only kept as build artifacts.
+name: Release
 
 on:
   push:
@@ -40,18 +41,53 @@ jobs:
           name: rpm
           path: out/*.rpm
 
+  deb:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Build tools
+        run: apt-get update && apt-get -y install --no-install-recommends build-essential debhelper devscripts equivs git ca-certificates
+
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          mk-build-deps -i -r -t "apt-get -y --no-install-recommends" debian/control
+          dpkg-buildpackage -b -us -uc
+          mkdir -p out && mv ../*.deb out/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb
+          path: out/*.deb
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [rpm, deb]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: out
+          merge-multiple: true
+
       - name: Attach to the release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dnf -y install gh
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Couchpick ${GITHUB_REF_NAME#v}" --notes "Fedora: download the .rpm below and open it to install."
-          gh release upload "$GITHUB_REF_NAME" out/*.rpm --repo "$GITHUB_REPOSITORY" --clobber
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Couchpick ${GITHUB_REF_NAME#v}" \
+                 --notes "Download the .rpm (Fedora, Bazzite) or the .deb (Debian 13, Ubuntu 26.04) below and open it to install. Updates then come with system updates."
+          gh release upload "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --clobber
 
+      - name: Build it on the openSUSE Build Service
+        env:
+          OBS_TOKEN: ${{ secrets.OBS_TOKEN }}
+        run: |
+          curl -fsS -X POST -H "Authorization: Token $OBS_TOKEN" https://api.opensuse.org/trigger/runservice
+
+      # Only until 0.2.0 is out: that release on COPR moves its users to the OBS repository.
       - name: Build it on COPR too
-        if: github.ref_type == 'tag'
         env:
           COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}
         run: curl -fsS -X POST "$COPR_WEBHOOK"
