@@ -1,0 +1,13 @@
+[Unit]
+Description=Gamepad game menu
+# Only inside a graphical session; started by the udev rule when the gamepad appears
+After=graphical-session.target
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 @DIR@/gamepad_menu.py
+# Games are launched as their own transient units, so they survive this one exiting
+Restart=no
+Nice=-1

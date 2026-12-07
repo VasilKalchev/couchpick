@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gamepad Menu
+Comment=Pick and launch a game with the gamepad
+Exec=/usr/bin/python3 @DIR@/gamepad_menu.py --force
+Icon=input-gaming
+Terminal=false
+NoDisplay=true
