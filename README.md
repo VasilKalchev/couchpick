@@ -234,7 +234,7 @@ while an installed copy is not around to auto-launch).
 make bump VERSION=0.2.0   # __init__.py, couchpick.spec, a new release in the metainfo
 # describe the release in data/io.github.vasilkalchev.couchpick.metainfo.xml
 make check
-git commit -am "Release 0.2.0" && git tag v0.2.0 && git push --follow-tags
+git commit -am "Release 0.2.0" && git tag -a v0.2.0 -m 0.2.0 && git push --follow-tags
 ```
 
 COPR builds the package from the pushed commit (`.copr/Makefile`).
