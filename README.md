@@ -239,3 +239,7 @@ over `config.toml` for the keys it holds.
 ./couchpick.py --force         # show even if a game seems to be running
 journalctl --user -u 'couchpick@*'
 ```
+
+## License
+
+MIT, see `LICENSE`.
