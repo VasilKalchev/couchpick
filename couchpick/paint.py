@@ -179,8 +179,9 @@ def gradient(w, h):
     return out
 
 
-def wrap_lines(fm, text, width, max_lines=2):
-    """Word-wrap into at most max_lines, eliding the last one."""
+def wrap_lines(fm, text, width, max_lines=2, elide=True):
+    """Word-wrap into at most max_lines, the last one taking the rest (elided, unless elide is
+    False: for text that scrolls)."""
     lines, cur = [], ""
     for word in text.split():
         test = f"{cur} {word}".strip()
@@ -193,7 +194,7 @@ def wrap_lines(fm, text, width, max_lines=2):
         lines.append(cur)
     if len(lines) > max_lines:
         lines = lines[:max_lines - 1] + [" ".join(lines[max_lines - 1:])]
-    return [fm.elidedText(line, Qt.ElideRight, int(width)) for line in lines]
+    return [fm.elidedText(line, Qt.ElideRight, int(width)) if elide else line for line in lines]
 
 
 class Layout:

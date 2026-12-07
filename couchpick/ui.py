@@ -195,6 +195,11 @@ class Menu(QWidget):
         # its release (except the hold to close on the games, which a jump cancels)
         self.back = None  # None: up; else {"deferred": its action waits, "combo": a jump was made}
         self.launching = None  # {"game", "status", "t0", "error"} while "Starting" is shown
+        # text too long for its place scrolls (see draw_marquee); the timer runs only while some does
+        self.marquees, self.marquees_drawn, self.marquee_rects = {}, {}, {}
+        self.marquee_timer = QTimer(self)
+        self.marquee_timer.setInterval(16)
+        self.marquee_timer.timeout.connect(self._marquee_step)
         self.launch_timer = QTimer(self)
         self.launch_timer.setInterval(250)  # only while "Starting" is up, a few seconds at most
         self.launch_timer.timeout.connect(self._launch_check)
@@ -1301,6 +1306,8 @@ class Menu(QWidget):
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         p.fillRect(self.rect(), BG)
         self.hits = []
+        if ev.region().boundingRect() == self.rect():  # a full repaint: forget texts no longer drawn
+            self.marquees, self.marquees_drawn, self.marquee_rects = self.marquees_drawn, {}, {}
         lay = self.lay
         game = self.launching["game"] if self.launching else self.games[self.sel] if self.games else None
         backdrop = self.backdrop(game) if game and self.cfg["background_art"] else None
@@ -1459,7 +1466,7 @@ class Menu(QWidget):
             f = font(px, bold=True)  # wrapped at bold widths, so selecting a tile does not re-wrap its title
             p.setFont(f)
             fm = p.fontMetrics()
-            lines = wrap_lines(fm, self.title(game), text_w)
+            lines = wrap_lines(fm, self.title(game), text_w, elide=not selected)  # selected: scrolls instead
             line_h = fm.height()
             band_h = line_h * len(lines) + pad * 1.4
         if pm:
@@ -1473,13 +1480,64 @@ class Menu(QWidget):
             p.setFont(f)
             p.setPen(FG if selected else QColor(255, 255, 255, 215))
             y = band.top() + pad * 0.7
-            for line in lines:
-                p.drawText(QRectF(band.left() + pad, y, text_w, line_h), Qt.AlignLeft | Qt.AlignVCenter, line)
+            for n, line in enumerate(lines):
+                self.draw_marquee(p, QRectF(band.left() + pad, y, text_w, line_h), line, ("tile", n))
                 y += line_h
             if badge:
                 p.drawPixmap(QRectF(band.right() - pad - size, band.bottom() - pad * 0.7 - line_h / 2 - size / 2,
                                     size, size), badge, QRectF(badge.rect()))
         p.restore()
+
+    MARQUEE_PAUSE = 1.5  # seconds a long text rests at its start before (and between) scrolling
+    MARQUEE_SPEED = 2.2  # line heights per second
+
+    def draw_marquee(self, p, rect, text, slot, align=Qt.AlignLeft):
+        """One line of text in rect with the painter's font and pen. When too long it scrolls round
+        with faded edges instead of losing its end, starting over whenever the text changes."""
+        fm = p.fontMetrics()
+        tw = fm.horizontalAdvance(text)
+        if tw <= rect.width():
+            p.drawText(rect, align | Qt.AlignVCenter, text)
+            return
+        now = time.monotonic()
+        key = (slot, text)
+        t0 = self.marquees_drawn.setdefault(key, self.marquees.get(key, now))
+        self.marquee_rects[key] = rect.toAlignedRect().adjusted(-2, -2, 2, 2)
+        if not self.marquee_timer.isActive():
+            self.marquee_timer.start()
+        gap = fm.height() * 2.5
+        speed = fm.height() * self.MARQUEE_SPEED
+        period = self.MARQUEE_PAUSE + (tw + gap) / speed
+        x = -max(0.0, (now - t0) % period - self.MARQUEE_PAUSE) * speed
+        dpr = self.devicePixelRatioF()
+        img = QImage(QSize(max(1, round(rect.width() * dpr)), max(1, round(rect.height() * dpr))),
+                     QImage.Format_ARGB32_Premultiplied)
+        img.setDevicePixelRatio(dpr)
+        img.fill(Qt.transparent)
+        q = QPainter(img)
+        q.setRenderHints(p.renderHints())
+        q.setFont(p.font())
+        q.setPen(p.pen())
+        w, h = rect.width(), rect.height()
+        for dx in (x, x + tw + gap):
+            q.drawText(QRectF(dx, 0, tw + 1, h), Qt.AlignLeft | Qt.AlignVCenter, text)
+        fade = min(w / 4, fm.height() * 1.2)
+        mask = QLinearGradient(0, 0, w, 0)
+        mask.setColorAt(0, QColor(0, 0, 0, 255 if x == 0 else 0))
+        mask.setColorAt(fade / w, QColor(0, 0, 0, 255))
+        mask.setColorAt(1 - fade / w, QColor(0, 0, 0, 255))
+        mask.setColorAt(1, QColor(0, 0, 0, 0))
+        q.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        q.fillRect(QRectF(0, 0, w, h), mask)
+        q.end()
+        p.drawImage(rect.topLeft(), img)
+
+    def _marquee_step(self):
+        if not self.marquees_drawn:  # the last full paint had nothing to scroll
+            self.marquee_timer.stop()
+            return
+        for r in self.marquee_rects.values():
+            self.update(r)
 
     def draw_hints(self, p, hints, right, y, fh, px):
         """Button hints from the right edge: a round (or pill-shaped) button, then its label,
@@ -1603,7 +1661,8 @@ class Menu(QWidget):
             meta += "  ·  Fetching art…"
         p.setFont(big)
         p.setPen(FG)
-        p.drawText(QPointF(rect.left(), base), p.fontMetrics().elidedText(g.title, Qt.ElideRight, int(rect.width())))
+        bfm = p.fontMetrics()
+        self.draw_marquee(p, QRectF(rect.left(), base - bfm.ascent(), rect.width(), bfm.height()), g.title, "footer")
         cap = p.fontMetrics().capHeight()
         p.setFont(small)
         p.setPen(DIM)
@@ -1767,19 +1826,27 @@ class Menu(QWidget):
             p.drawText(row.adjusted(pad * 0.5, 0, 0, 0), Qt.AlignLeft | Qt.AlignVCenter, label)
             # the value gets whatever the label leaves; long names lose their end, not the arrows
             avail = row.width() - pad * 2 - p.fontMetrics().horizontalAdvance(label) - px * 2
-            if selected:
-                arrows = p.fontMetrics().horizontalAdvance("‹    ›")
-                text = f"‹  {p.fontMetrics().elidedText(value, Qt.ElideRight, int(avail - arrows))}  ›"
+            fm = p.fontMetrics()
+            right = row.right() - pad * 0.5
+            if selected:  # a long value scrolls between the arrows
+                opening, closing = "‹  ", "  ›"
+                vw = max(0, min(fm.horizontalAdvance(value), avail - fm.horizontalAdvance(opening + closing)))
+                v_right = right - fm.horizontalAdvance(closing)
+                p.drawText(QRectF(v_right, row.top(), right - v_right, row_h), Qt.AlignRight | Qt.AlignVCenter,
+                           closing)
+                self.draw_marquee(p, QRectF(v_right - vw, row.top(), vw, row_h), value, "setting")
+                p.drawText(QRectF(row.left(), row.top(), v_right - vw - row.left(), row_h),
+                           Qt.AlignRight | Qt.AlignVCenter, opening)
+                text_w = fm.horizontalAdvance(opening + closing) + vw
             else:
-                text = p.fontMetrics().elidedText(value, Qt.ElideRight, int(avail))
-            p.drawText(row.adjusted(0, 0, -pad * 0.5, 0), Qt.AlignRight | Qt.AlignVCenter, text)
+                text = fm.elidedText(value, Qt.ElideRight, int(avail))
+                p.drawText(row.adjusted(0, 0, -pad * 0.5, 0), Qt.AlignRight | Qt.AlignVCenter, text)
             self.add_hit(row.intersected(area), lambda i=i: on_row(i, 0), lambda i=i: on_row(i))
             if selected:
                 self.selected_row = row
                 # the ‹ › around the value step it back / forward
                 aw = px * 1.6
-                right = row.right() - pad * 0.5
-                left = right - p.fontMetrics().horizontalAdvance(text)
+                left = right - text_w
                 self.add_hit(QRectF(left - aw / 3, row.top(), aw, row_h).intersected(area), lambda i=i: on_row(i, -1))
                 self.add_hit(QRectF(right - aw * 2 / 3, row.top(), aw, row_h).intersected(area),
                              lambda i=i: on_row(i, 1))
@@ -2020,8 +2087,12 @@ class Menu(QWidget):
             f.setBold(selected)
             p.setFont(f)
             p.setPen(FG if shown else DIM)
-            lines = wrap_lines(p.fontMetrics(), self.title(g), text_rect.width())
-            p.drawText(text_rect, Qt.AlignLeft | Qt.AlignVCenter, "\n".join(lines))
+            fm = p.fontMetrics()
+            lines = wrap_lines(fm, self.title(g), text_rect.width(), elide=not selected)
+            ly = text_rect.center().y() - fm.height() * len(lines) / 2
+            for n, line in enumerate(lines):
+                self.draw_marquee(p, QRectF(text_rect.left(), ly, text_rect.width(), fm.height()), line, ("games", n))
+                ly += fm.height()
             y += row_h
         # scroll hints
         p.setPen(DIM)

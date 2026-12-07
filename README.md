@@ -104,7 +104,9 @@ the usual abbreviations: GTA, RDR2, CoD, NFS, FF, DE for "The Definitive
 Edition" and so on (add your own under `[abbreviations]`, below). Tiles with art show
 just the art, since it names the game and the footer has the full title; a tile without
 art shows its title and the icon of the launcher it comes from (Heroic, Bottles, or a
-gamepad for native games). While online artwork is being fetched, the footer says so.
+gamepad for native games). Titles too long for their place (the selected tile, the footer,
+a settings value) scroll after a moment instead of being cut short. While online artwork
+is being fetched, the footer says so.
 Tile sizes follow the window: posters aim for about 2 rows on screen,
 thumbnails for about 3.
 
